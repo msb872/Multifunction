@@ -1,0 +1,6 @@
+{
+  "appId": "ir.mosayebkhani.multitool",
+  "appName": "ابزار چندمنظوره",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}

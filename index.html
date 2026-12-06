@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ابزار چندمنظوره | مصیب خانی</title>
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="ابزار چندمنظوره فارسی برای تولید و اسکن بارکد و QR، ویرایش تصویر و تبدیل واحد">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <!-- تهیه کننده: مصیب خانی -->
+  <link rel="stylesheet" href="style.css">
+  <!-- کتابخانه‌های مورد نیاز -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.0/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <header class="app-header">
+      <div>
+        <h1>ابزار چندمنظوره</h1>
+        <p>بارکد، QR، تصاویر، گالری و تبدیل واحد- مصیب خانی</p>
+      </div>
+      <button type="button" id="themeToggle" class="secondary-btn" aria-label="تغییر حالت نمایش">🌙 حالت شب</button>
+    </header>
+
+    <!-- منوی تب‌ها -->
+    <div class="tabs">
+      <button type="button" class="tablinks" data-tab="barcodeTab" id="defaultOpen">بارکد</button>
+      <button type="button" class="tablinks" data-tab="qrTab">QR Code</button>
+      <button type="button" class="tablinks" data-tab="scannerTab">اسکنر</button>
+      <button type="button" class="tablinks" data-tab="compressTab">کاهش حجم تصویر</button>
+      <button type="button" class="tablinks" data-tab="editTab">ویرایش عکس</button>
+      <button type="button" class="tablinks" data-tab="galleryTab">گالری تصاویر</button>
+      <button type="button" class="tablinks" data-tab="convertTab">تبدیل واحد</button>
+      <button type="button" class="tablinks" data-tab="percentTab">درصدگیری و محاسبات</button>
+      <button type="button" class="tablinks" data-tab="videoTab">استودیوی ویدئو</button>
+      <button type="button" class="tablinks" data-tab="aiTab">ابزارهای هوشمند</button>
+      <button type="button" class="tablinks" data-tab="foodTab">مهندسی غذا</button>
+      <button type="button" class="tablinks" data-tab="filesTab">فایل و PDF</button>
+    </div>
+
+    <!-- تب بارکد -->
+    <div id="barcodeTab" class="tabcontent">
+      <h3>تولید و ذخیره بارکد</h3>
+      <textarea id="barcodeInput" placeholder="اطلاعات بارکد را وارد کنید (هر خط یک بارکد)"></textarea>
+      <div>تعداد کاراکتر: <span id="charCount">0</span></div>
+      <select id="format">
+        <option value="CODE128">Code 128</option>
+        <option value="CODE39">Code 39</option>
+        <option value="EAN13">EAN 13</option>
+        <option value="EAN8">EAN 8</option>
+        <option value="ITF">ITF</option>
+        <option value="CODABAR">Codabar</option>
+        <option value="MSI">MSI</option>
+        <option value="GS1-128">GS1-128</option>
+      </select>
+      <div id="formatGuideline"></div>
+      <div>
+        <button type="button" id="generateBarcodesBtn">ساخت بارکد</button>
+        <button type="button" id="saveBarcodePngBtn">ذخیره به صورت PNG</button>
+        <button type="button" id="saveBarcodeJpgBtn">ذخیره به صورت JPG</button>
+        <button type="button" id="saveBarcodePdfBtn">ذخیره به صورت PDF</button>
+      </div>
+      <div class="barcode-container" id="barcodeContainer"></div>
+    </div>
+
+    <!-- تب QR Code -->
+    <div id="qrTab" class="tabcontent">
+      <h3>ساخت QR Code</h3>
+      <textarea id="qrInput" placeholder="متن را وارد کنید (هر خط یک ورودی جدا)"></textarea>
+      <div>تعداد کاراکتر: <span id="qrCharCount">0</span></div>
+      <div>
+        <button type="button" id="generateQrBtn">ساخت QR Code</button>
+        <button type="button" id="saveQrBtn">ذخیره تمامی QR Codeها</button>
+      </div>
+      <div class="qr-container" id="qrCodeContainer"></div>
+    </div>
+
+    <!-- تب اسکن QR و بارکد -->
+    <div id="scannerTab" class="tabcontent scanner-tab">
+      <h3>اسکن QR Code و بارکد</h3>
+      <p class="scanner-help">برای شروع اسکن، اجازه دسترسی به دوربین را بدهید. استفاده از دوربین معمولاً به اتصال امن HTTPS نیاز دارد.</p>
+      <div class="scanner-actions">
+        <button type="button" id="startScannerBtn">📷 شروع اسکن</button>
+        <button type="button" id="stopScannerBtn" class="secondary-btn" disabled>توقف دوربین</button>
+        <label class="file-picker scan-file-picker">اسکن از تصویر
+          <input type="file" id="scanImageInput" accept="image/*">
+        </label>
+      </div>
+      <div id="reader" aria-label="نمای دوربین برای اسکن"></div>
+      <div id="scanStatus" class="scan-status" role="status" aria-live="polite">دوربین هنوز فعال نشده است.</div>
+      <div class="scan-result">
+        <label for="scanResult">نتیجه اسکن</label>
+        <textarea id="scanResult" readonly placeholder="نتیجه اسکن در این قسمت نمایش داده می‌شود"></textarea>
+        <div class="scanner-actions">
+          <button type="button" id="copyScanResultBtn" class="secondary-btn">کپی نتیجه</button>
+          <button type="button" id="openScanResultBtn">باز کردن لینک</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- تب کاهش حجم تصویر -->
+    <div id="compressTab" class="tabcontent compress-tab">
+      <div class="compress-header">
+        <div>
+          <h3>کاهش حجم تصویر</h3>
+          <p>کیفیت و حجم خروجی را تنظیم کنید و نتیجه را همزمان ببینید.</p>
+        </div>
+        <label class="file-picker" for="imageInput">
+          <span>📷 انتخاب تصویر</span>
+          <input type="file" id="imageInput" accept="image/*">
+        </label>
+      </div>
+
+      <div class="compress-workspace">
+        <section class="compress-preview-panel" aria-label="پیش‌نمایش تصویر فشرده‌شده">
+          <div class="preview-title">
+            <strong>پیش‌نمایش خروجی</strong>
+            <span id="compressPreviewStatus">تصویری انتخاب نشده</span>
+          </div>
+          <div class="compress-canvas-wrap">
+            <canvas id="compressedCanvas"></canvas>
+            <div id="compressEmptyState" class="edit-empty-state">
+              <div>🗜️</div>
+              <span>یک تصویر انتخاب کنید</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="compress-controls-panel" aria-label="تنظیمات کاهش حجم">
+          <div class="compress-info-card">
+            <div>
+              <span>حجم اولیه</span>
+              <strong id="originalSize">--</strong>
+            </div>
+            <div>
+              <span>حجم خروجی</span>
+              <strong id="compressedSize">--</strong>
+            </div>
+            <div>
+              <span>میزان کاهش</span>
+              <strong id="compressionPercent">--</strong>
+            </div>
+          </div>
+
+          <div class="compress-quality-card">
+            <div class="compress-setting-title">
+              <label for="qualitySlider">کیفیت خروجی</label>
+              <output id="qualityValue">80</output>%
+            </div>
+            <input type="range" id="qualitySlider" min="10" max="100" value="80">
+            <div class="quality-hint"><span>حجم کمتر</span><span>کیفیت بیشتر</span></div>
+          </div>
+
+          <div class="compress-format-card">
+            <label for="saveFormat">فرمت ذخیره</label>
+            <select id="saveFormat">
+              <option value="jpeg">JPG</option>
+              <option value="png">PNG</option>
+            </select>
+          </div>
+
+          <button type="button" id="saveCompressedBtn" class="compress-save-btn">💾 ذخیره تصویر</button>
+          <div class="compress-note">برای JPG، کیفیت روی حجم فایل اثر مستقیم دارد. در PNG اسلایدر کیفیت تأثیری ندارد.</div>
+        </section>
+      </div>
+    </div>
+
+    <!-- تب ویرایش عکس -->
+    <div id="editTab" class="tabcontent edit-tab">
+      <div class="edit-header">
+        <div>
+          <h3>ویرایش عکس</h3>
+          <p>تغییرات را همزمان در پیش‌نمایش مشاهده کنید.</p>
+        </div>
+        <label class="file-picker" for="editImageInput">
+          <span>📷 انتخاب تصویر</span>
+          <input type="file" id="editImageInput" accept="image/*">
+        </label>
+      </div>
+
+      <div class="edit-workspace">
+        <!-- پیش‌نمایش در سمت چپ/بالا قرار می‌گیرد تا همیشه قابل مشاهده باشد -->
+        <section class="edit-preview-panel" aria-label="پیش‌نمایش تصویر">
+          <div class="preview-title">
+            <strong>پیش‌نمایش</strong>
+            <span id="editPreviewStatus">تصویری انتخاب نشده</span>
+          </div>
+          <div class="edit-canvas-wrap">
+            <canvas id="editCanvas"></canvas>
+            <div id="editEmptyState" class="edit-empty-state">
+              <div>🖼️</div>
+              <span>یک تصویر انتخاب کنید</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- کنترل‌ها به صورت فشرده و شبکه‌ای -->
+        <section class="edit-controls-panel" aria-label="تنظیمات ویرایش">
+          <div class="edit-control-grid">
+            <div class="edit-control-card">
+              <label for="brightnessSlider">درخشندگی <output id="brightnessValue">100</output>%</label>
+              <input type="range" id="brightnessSlider" min="50" max="150" value="100">
+            </div>
+            <div class="edit-control-card">
+              <label for="contrastSlider">کنتراست <output id="contrastValue">100</output>%</label>
+              <input type="range" id="contrastSlider" min="50" max="150" value="100">
+            </div>
+            <div class="edit-control-card">
+              <label for="blurSlider">مات (بلر) <output id="blurValue">0</output>px</label>
+              <input type="range" id="blurSlider" min="0" max="10" value="0" step="0.5">
+            </div>
+            <div class="edit-control-card">
+              <label for="opacitySlider">شفافیت <output id="opacityValue">100</output>%</label>
+              <input type="range" id="opacitySlider" min="0" max="100" value="100">
+            </div>
+            <div class="edit-control-card compact-select">
+              <label for="filterSelect">فیلتر</label>
+              <select id="filterSelect">
+                <option value="none">بدون فیلتر</option>
+                <option value="invert">نگاتیو</option>
+                <option value="grayscale">سیاه و سفید</option>
+                <option value="vignette">ویگنت</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="resize-card" id="resizeControls">
+            <div class="resize-title">تغییر اندازه</div>
+            <label for="resizeWidth">عرض <span>(cm)</span></label>
+            <input type="number" id="resizeWidth" placeholder="عرض" step="0.1" min="0.1">
+            <label for="resizeHeight">ارتفاع <span>(cm)</span></label>
+            <input type="number" id="resizeHeight" placeholder="ارتفاع" step="0.1" min="0.1">
+            <button type="button" id="applyResizeBtn">اعمال</button>
+          </div>
+
+          <div class="edit-action-bar">
+            <button type="button" id="resetEditBtn" class="secondary-btn">↺ ریست</button>
+            <button type="button" id="rotateEditBtn">↻ چرخش ۹۰°</button>
+            <select id="saveEditFormat" aria-label="فرمت ذخیره">
+              <option value="png">PNG</option>
+              <option value="jpeg">JPG</option>
+            </select>
+            <button type="button" id="saveEditBtn" class="save-edit-btn">💾 ذخیره تصویر</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- تب گالری تصاویر -->
+    <div id="galleryTab" class="tabcontent">
+      <h3>گالری تصاویر</h3>
+      <input type="file" id="imageUpload" multiple accept="image/*">
+      <div class="controls">
+        <button type="button" id="clearGalleryBtn" class="danger-btn">پاک کردن گالری</button>
+        <button type="button" id="saveGalleryPdfBtn">ذخیره گالری به PDF</button>
+        <button type="button" id="saveGalleryHtmlBtn">ذخیره گالری به HTML</button>
+      </div>
+      <div class="gallery-container" id="galleryContainer"></div>
+    </div>
+
+    <!-- تب تبدیل واحد -->
+    <div id="convertTab" class="tabcontent">
+      <h3>تب تبدیل واحد</h3>
+      <div>
+        <input type="number" id="inputValue" placeholder="عدد را وارد کنید">
+      </div>
+      <div>
+        <select id="category">
+          <option value="length">طول</option>
+          <option value="weight">وزن</option>
+          <option value="volume" selected>حجم</option>
+          <option value="temperature">دما</option>
+          <option value="time">زمان</option>
+          <option value="area">مساحت</option>
+          <option value="speed">سرعت</option>
+          <option value="pressure">فشار</option>
+          <option value="energy">انرژی و گرما</option>
+          <option value="power">توان</option>
+          <option value="data">حافظه دیجیتال</option>
+          <option value="frequency">فرکانس</option>
+          <option value="force">نیرو</option>
+        </select>
+      </div>
+      <div id="unitSelectors">
+        <select id="inputUnit"></select>
+        <select id="outputUnit"></select>
+      </div>
+      <div>
+        <button type="button" id="convertBtn">تبدیل</button>
+      </div>
+      <div class="unit-result-card">
+        <h4>نتیجه: <span id="result">-</span></h4>
+      </div>
+      <p class="tool-hint">واحدها در هر گروه بر اساس یک واحد پایه تبدیل می‌شوند. برای دما، تبدیل با فرمول اختصاصی انجام می‌شود.</p>
+    </div>
+
+    <!-- محاسبات درصدی و مالی -->
+    <div id="percentTab" class="tabcontent utility-tab">
+      <h3>درصدگیری و محاسبات کاربردی</h3>
+      <section class="utility-card">
+        <h4>محاسبه درصد</h4>
+        <div class="percent-grid">
+          <label>عدد آ <input type="number" id="percentA" placeholder="مثلاً 25" step="any"></label>
+          <label>عدد ب <input type="number" id="percentB" placeholder="مثلاً 200" step="any"></label>
+        </div>
+        <div class="utility-actions">
+          <button type="button" id="percentOfBtn">آ چند درصدِ ب است؟</button>
+          <button type="button" id="percentValueBtn" class="secondary-btn">آ درصد از ب چقدر است؟</button>
+        </div>
+        <div class="utility-result" id="percentResult" aria-live="polite">نتیجه محاسبه اینجا نمایش داده می‌شود.</div>
+      </section>
+      <section class="utility-card">
+        <h4>درصد افزایش یا کاهش</h4>
+        <div class="percent-grid">
+          <label>مقدار اولیه <input type="number" id="changeOld" placeholder="مقدار اولیه" step="any"></label>
+          <label>مقدار جدید <input type="number" id="changeNew" placeholder="مقدار جدید" step="any"></label>
+        </div>
+        <button type="button" id="percentChangeBtn">محاسبه تغییر درصدی</button>
+        <div class="utility-result" id="changeResult" aria-live="polite">درصد افزایش یا کاهش نمایش داده می‌شود.</div>
+      </section>
+      <section class="utility-card">
+        <h4>محاسبه تخفیف و مالیات</h4>
+        <div class="percent-grid">
+          <label>قیمت یا مبلغ پایه <input type="number" id="basePrice" placeholder="مثلاً 100000" min="0" step="any"></label>
+          <label>درصد تخفیف <input type="number" id="discountRate" placeholder="مثلاً 15" min="0" max="100" step="any" value="0"></label>
+          <label>درصد مالیات <input type="number" id="taxRate" placeholder="مثلاً 10" min="0" step="any" value="0"></label>
+        </div>
+        <button type="button" id="priceCalcBtn">محاسبه مبلغ نهایی</button>
+        <div class="utility-result" id="priceResult" aria-live="polite">مبلغ تخفیف، مالیات و مبلغ نهایی نمایش داده می‌شود.</div>
+      </section>
+      <section class="utility-card">
+        <h4>ماشین‌حساب ساده</h4>
+        <div class="percent-grid">
+          <label>عدد اول <input type="number" id="calcA" step="any" placeholder="عدد اول"></label>
+          <label>عملگر <select id="calcOperator"><option value="+">جمع +</option><option value="-">تفریق −</option><option value="*">ضرب ×</option><option value="/">تقسیم ÷</option></select></label>
+          <label>عدد دوم <input type="number" id="calcB" step="any" placeholder="عدد دوم"></label>
+        </div>
+        <button type="button" id="basicCalcBtn">محاسبه</button>
+        <div class="utility-result" id="basicCalcResult" aria-live="polite">نتیجه نمایش داده می‌شود.</div>
+      </section>
+    </div>
+
+
+    <!-- استودیوی تدوین حرفه‌ای ویدئو -->
+    <div id="videoTab" class="tabcontent pro-video-tab">
+      <div class="section-heading"><div><h3>استودیوی تدوین ویدئو</h3><p>تدوین محلی روی دستگاه با FFmpeg؛ فایل‌ها برای پردازش به سرور ارسال نمی‌شوند.</p></div><span class="feature-pill">Professional</span></div>
+      <section class="tool-panel">
+        <h4>۱. افزودن کلیپ‌ها به پروژه</h4>
+        <label class="file-picker" for="videoFiles">انتخاب یک یا چند ویدئو<input id="videoFiles" type="file" accept="video/*" multiple></label>
+        <div class="tool-hint">برای عملکرد بهتر، فایل‌های کوتاه و مجموعاً کمتر از ۳۰۰ مگابایت انتخاب کنید. پردازش ویدئو به حافظه و توان گوشی وابسته است.</div>
+        <div id="videoClipList" class="clip-list"><div class="empty-note">هنوز کلیپی اضافه نشده است.</div></div>
+      </section>
+      <div class="video-workspace">
+        <section class="tool-panel video-preview-panel"><h4>پیش‌نمایش</h4><video id="videoPreview" controls playsinline></video><div id="videoMeta" class="tool-hint">یک کلیپ انتخاب کنید.</div></section>
+        <section class="tool-panel video-settings">
+          <h4>۲. تنظیمات تدوین</h4>
+          <div class="form-grid">
+            <label>شروع برش (ثانیه)<input id="videoStart" type="number" min="0" step="0.1" value="0"></label>
+            <label>پایان برش (ثانیه)<input id="videoEnd" type="number" min="0" step="0.1" placeholder="خالی = انتهای ویدئو"></label>
+            <label>سرعت پخش<select id="videoSpeed"><option value="0.5">۰٫۵× آهسته</option><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱× عادی</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲× سریع</option></select></label>
+            <label>اندازه خروجی<select id="videoResolution"><option value="original">بدون تغییر</option><option value="1920:1080">1080p</option><option value="1280:720">720p</option><option value="854:480">480p</option><option value="720:1280">عمودی 720×1280</option><option value="1080:1080">مربع 1080×1080</option></select></label>
+            <label>فرمت خروجی<select id="videoFormat"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="gif">GIF</option></select></label>
+            <label>موسیقی جایگزین صدای اصلی (اختیاری)<input id="videoMusicFile" type="file" accept="audio/*"></label>
+            <label>بلندی موسیقی (%)<input id="videoMusicVolume" type="number" min="0" max="200" value="70"></label>
+            <label>کیفیت تصویر<select id="videoQuality"><option value="high">زیاد</option><option value="medium" selected>متعادل</option><option value="small">حجم کمتر</option></select></label>
+          </div>
+          <div class="check-row"><label><input id="videoMute" type="checkbox"> حذف صدای ویدئو</label><label><input id="videoReverse" type="checkbox"> پخش معکوس</label></div>
+          <div class="tool-actions"><button id="videoProcessBtn" type="button">پردازش و خروجی گرفتن</button><button id="videoMergeBtn" class="secondary-btn" type="button">ادغام کلیپ‌های فهرست</button><button id="videoClearBtn" class="danger-btn" type="button">پاک کردن پروژه</button></div>
+          <div class="progress-wrap"><progress id="videoProgress" max="100" value="0"></progress><span id="videoStatus" role="status">موتور پردازش هنوز بارگذاری نشده است.</span></div>
+        </section>
+      </div>
+      <section class="tool-panel"><h4>۳. خروجی نهایی</h4><video id="videoOutputPreview" controls playsinline></video><a id="videoDownload" class="download-link" hidden>دانلود خروجی</a></section>
+      <p class="tool-hint">تدوین در مرورگر با FFmpeg.wasm انجام می‌شود. در برخی گوشی‌ها، به‌ویژه هنگام GIF یا فایل‌های بزرگ، محدودیت حافظه ممکن است مانع پردازش شود. برای ادغام مطمئن‌تر، کلیپ‌ها بهتر است وضوح و کدک یکسان داشته باشند.</p>
+    </div>
+
+    <!-- ابزارهای هوشمند -->
+    <div id="aiTab" class="tabcontent utility-tab">
+      <h3>ابزارهای هوشمند عکس و ویدئو</h3>
+      <section class="tool-panel">
+        <h4>تشخیص متن از تصویر (OCR)</h4><p class="tool-hint">پردازش با موتور Tesseract در مرورگر؛ برای فارسی و انگلیسی.</p>
+        <input id="ocrImage" type="file" accept="image/*"><select id="ocrLanguage"><option value="fas">فارسی</option><option value="eng">انگلیسی</option><option value="fas+eng">فارسی و انگلیسی</option></select>
+        <button id="ocrRunBtn" type="button">استخراج متن تصویر</button><progress id="ocrProgress" max="100" value="0"></progress><textarea id="ocrResult" placeholder="متن شناسایی‌شده اینجا نمایش داده می‌شود"></textarea><button id="ocrCopyBtn" class="secondary-btn" type="button">کپی متن</button>
+      </section>
+      <section class="tool-panel">
+        <h4>زیرنویس و رونویسی هوشمند ویدئو</h4><p class="tool-hint">برای تبدیل گفتار داخل فایل ویدئو به زیرنویس، نشانی یک سرویس هوش مصنوعی سازگار وارد کنید. فایل با درخواست POST و فیلدهای task، language و file ارسال می‌شود.</p>
+        <label>نشانی API (اختیاری)<input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/media"></label>
+        <label>فایل ویدئو<input id="aiVideoFile" type="file" accept="video/*"></label><label>زبان گفتار<select id="aiSpeechLanguage"><option value="fa">فارسی</option><option value="en">انگلیسی</option><option value="auto">تشخیص خودکار</option></select></label>
+        <button id="aiCaptionBtn" type="button">ساخت زیرنویس با API</button><textarea id="aiCaptionResult" placeholder="متن یا زیرنویس SRT دریافتی"></textarea><button id="aiCaptionDownload" class="secondary-btn" type="button">دانلود زیرنویس SRT</button>
+      </section>
+      <section class="tool-panel">
+        <h4>حذف پس‌زمینه تصویر با هوش مصنوعی</h4><p class="tool-hint">این قابلیت از طریق API قابل اتصال است؛ تا زمانی که سرویس سازگار تنظیم نشود، پردازش ابری فعال نیست.</p>
+        <input id="removeBgImage" type="file" accept="image/*"><button id="removeBgBtn" type="button">حذف پس‌زمینه</button><a id="removeBgDownload" class="download-link" hidden>دانلود تصویر بدون پس‌زمینه</a>
+      </section>
+      <div class="tool-hint">برای قابلیت‌های ابری، باید API اختصاصی با دسترسی CORS و سیاست حفظ حریم خصوصی مشخص شود. کلید محرمانه API را داخل فایل HTML قرار ندهید.</div>
+    </div>
+
+    <!-- ابزارهای مهندسی صنایع غذایی -->
+    <div id="foodTab" class="tabcontent utility-tab">
+      <h3>جعبه‌ابزار مهندسی صنایع غذایی</h3>
+      <section class="tool-panel"><h4>رطوبت بر پایه تر و خشک</h4><div class="form-grid"><label>جرم نمونه تر (g)<input id="moistWet" type="number" min="0" step="any"></label><label>جرم نمونه خشک (g)<input id="moistDry" type="number" min="0" step="any"></label></div><button id="moistCalc" type="button">محاسبه رطوبت</button><div id="moistResult" class="utility-result">نتیجه نمایش داده می‌شود.</div></section>
+      <section class="tool-panel"><h4>رقیق‌سازی محلول (C₁V₁ = C₂V₂)</h4><div class="form-grid"><label>غلظت اولیه C₁<input id="dilC1" type="number" min="0" step="any"></label><label>غلظت نهایی C₂<input id="dilC2" type="number" min="0" step="any"></label><label>حجم نهایی V₂ (mL)<input id="dilV2" type="number" min="0" step="any"></label></div><button id="dilCalc" type="button">محاسبه حجم محلول اولیه</button><div id="dilResult" class="utility-result">نتیجه نمایش داده می‌شود.</div></section>
+      <section class="tool-panel"><h4>راندمان و ضایعات تولید</h4><div class="form-grid"><label>ورودی خط تولید (kg)<input id="yieldInput" type="number" min="0" step="any"></label><label>محصول سالم (kg)<input id="yieldOutput" type="number" min="0" step="any"></label></div><button id="yieldCalc" type="button">محاسبه راندمان و ضایعات</button><div id="yieldResult" class="utility-result">نتیجه نمایش داده می‌شود.</div></section>
+      <section class="tool-panel"><h4>موازنه جرم ساده</h4><div class="form-grid"><label>جرم ورودی (kg)<input id="massIn" type="number" min="0" step="any"></label><label>جرم محصول (kg)<input id="massProduct" type="number" min="0" step="any"></label><label>جرم ضایعات (kg)<input id="massWaste" type="number" min="0" step="any"></label></div><button id="massCalc" type="button">بررسی موازنه</button><div id="massResult" class="utility-result">نتیجه نمایش داده می‌شود.</div></section>
+      <section class="tool-panel"><h4>محاسبه مقدار ماده جامد بر اساس بریکس</h4><div class="form-grid"><label>جرم محلول (kg)<input id="brixMass" type="number" min="0" step="any"></label><label>بریکس (°Bx)<input id="brixValue" type="number" min="0" max="100" step="any"></label></div><button id="brixCalc" type="button">محاسبه ماده جامد تقریبی</button><div id="brixResult" class="utility-result">نتیجه نمایش داده می‌شود.</div><p class="tool-hint">این محاسبه تخمینی بر مبنای درصد جرمی مواد محلول است؛ بریکس در نمونه‌های چندجزئی الزاماً برابر درصد قند نیست.</p></section>
+    </div>
+
+    <!-- ابزارهای فایل و PDF -->
+    <div id="filesTab" class="tabcontent utility-tab">
+      <h3>مدیریت فایل و PDF</h3>
+      <section class="tool-panel"><h4>تبدیل چند تصویر به PDF</h4><input id="imagesToPdf" type="file" accept="image/*" multiple><label>اندازه صفحه<select id="pdfPageSize"><option value="a4">A4</option><option value="letter">Letter</option></select></label><button id="imagesToPdfBtn" type="button">ساخت PDF</button></section>
+      <section class="tool-panel"><h4>ادغام فایل‌های PDF</h4><p class="tool-hint">فایل‌ها در مرورگر پردازش می‌شوند.</p><input id="pdfMergeFiles" type="file" accept="application/pdf,.pdf" multiple><button id="pdfMergeBtn" type="button">ادغام PDFها</button></section>
+      <section class="tool-panel"><h4>اطلاعات فایل</h4><input id="fileInfoInput" type="file" multiple><div id="fileInfoResult" class="utility-result">فایلی انتخاب نشده است.</div></section>
+    </div>
+
+  </div>
+
+
+  <script src="app.js"></script>
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="video-tools.js"></script>
+  <script src="ai-food-file-tools.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn));
+    }
+  </script>
+</body>
+</html>
